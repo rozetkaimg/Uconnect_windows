@@ -1,0 +1,427 @@
+<Window
+    x:Class="Uconnect.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:local="using:Uconnect"
+    xmlns:models="using:Uconnect.Models"
+    xmlns:conv="using:Uconnect.Converters"
+    mc:Ignorable="d"
+    Title="Uconnect HiTune Controller">
+
+    <Window.SystemBackdrop>
+        <MicaBackdrop Kind="BaseAlt"/>
+    </Window.SystemBackdrop>
+
+    <Grid x:Name="RootGrid">
+        <Grid.Resources>
+            <Style x:Key="CardStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource LayerFillColorDefaultBrush}"/>
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="CornerRadius" Value="8"/>
+                <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                <Setter Property="Padding" Value="0"/>
+                <Setter Property="Margin" Value="0,0,0,16"/>
+            </Style>
+
+            <Style x:Key="SectionHeaderStyle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Foreground" Value="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                <Setter Property="Margin" Value="4,0,0,8"/>
+            </Style>
+
+            <Style x:Key="StandardAncBtnStyle" TargetType="Button">
+                <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                <Setter Property="Height" Value="60"/>
+                <Setter Property="CornerRadius" Value="8"/>
+                <Setter Property="Background" Value="{ThemeResource ControlFillColorDefaultBrush}"/>
+                <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}"/>
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}"/>
+            </Style>
+
+            <Style x:Key="LevelAncBtnStyle" TargetType="Button">
+                <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                <Setter Property="Height" Value="32"/>
+                <Setter Property="CornerRadius" Value="4"/>
+                <Setter Property="FontSize" Value="12"/>
+                <Setter Property="Margin" Value="2"/>
+                <Setter Property="Background" Value="{ThemeResource ControlFillColorDefaultBrush}"/>
+            </Style>
+
+            <Style x:Key="StandardEqBtnStyle" TargetType="Button">
+                <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                <Setter Property="Height" Value="40"/>
+                <Setter Property="CornerRadius" Value="4"/>
+                <Setter Property="Background" Value="{ThemeResource ControlFillColorDefaultBrush}"/>
+                <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}"/>
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}"/>
+                <Setter Property="FontSize" Value="13"/>
+            </Style>
+        </Grid.Resources>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid x:Name="AppTitleBar" Grid.Row="0" Height="40" VerticalAlignment="Top" Padding="16,0,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                <FontIcon Glyph="&#xE7F6;" FontSize="14"/>
+                <TextBlock Text="Uconnect HiTune Controller" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+            </StackPanel>
+        </Grid>
+
+        <NavigationView x:Name="NavView" 
+                        Grid.Row="1"
+                        PaneDisplayMode="Auto"
+                        IsBackButtonVisible="Collapsed"
+                        IsSettingsVisible="False"
+                        SelectionChanged="NavView_SelectionChanged">
+
+            <NavigationView.MenuItems>
+                <NavigationViewItem x:Name="NavConnect" Content="Устройства" Tag="Connect">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE702;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="NavHeadphones" Content="Наушники" Tag="Headphones" IsEnabled="False">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE995;" FontFamily="Segoe MDL2 Assets"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+
+            <NavigationView.FooterMenuItems>
+                <NavigationViewItem x:Name="NavAppSettings" Content="Настройки / Логи" Tag="AppSettings">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE713;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.FooterMenuItems>
+
+            <NavigationView.Content>
+                <Grid>
+                    <Grid x:Name="ConnectGrid" Visibility="Visible" Padding="24">
+                        <ScrollViewer>
+                            <StackPanel HorizontalAlignment="Stretch" Spacing="24">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Подключение" Style="{StaticResource TitleTextBlockStyle}"/>
+                                    <TextBlock Text="Управление сопряжением с наушниками" Style="{StaticResource BodyTextBlockStyle}" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                                </StackPanel>
+
+                                <Border Style="{StaticResource CardStyle}" Padding="16">
+                                    <StackPanel Spacing="16">
+                                        <TextBlock Text="Поиск устройств" FontWeight="SemiBold"/>
+                                        <Grid ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Button x:Name="ScanBtn" Content="Найти устройство" Click="ScanBtn_Click" HorizontalAlignment="Stretch"/>
+                                            <ProgressRing x:Name="ScanProgress" Grid.Column="1" IsActive="False" Visibility="Collapsed" Width="20" Height="20"/>
+                                        </Grid>
+
+                                        <ListView x:Name="DeviceList" Height="160" 
+                                                  SelectionChanged="DeviceList_SelectionChanged"
+                                                  CornerRadius="4" BorderThickness="1" 
+                                                  BorderBrush="{ThemeResource SurfaceStrokeColorDefaultBrush}">
+                                            <ListView.ItemTemplate>
+                                                <DataTemplate x:DataType="models:BtDeviceInfo">
+                                                    <StackPanel Padding="12,8">
+                                                        <TextBlock Text="{x:Bind Name}" FontWeight="Bold"/>
+                                                        <TextBlock Text="{x:Bind MacAddress}" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ListView.ItemTemplate>
+                                        </ListView>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{StaticResource CardStyle}" Padding="16">
+                                    <StackPanel Spacing="16">
+                                        <TextBlock Text="Ручное подключение" FontWeight="SemiBold"/>
+                                        <TextBox x:Name="MacAddressInput" Header="MAC Адрес" PlaceholderText="00:00:00:00:00:00"/>
+                                        <Button x:Name="ConnectBtn" Content="Подключиться" Click="ConnectBtn_Click" HorizontalAlignment="Stretch" Style="{StaticResource AccentButtonStyle}"/>
+                                        <TextBlock x:Name="ConnectStatusText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+
+                    <Grid x:Name="ControlGrid" Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Padding="36,24,36,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock x:Name="DeviceNameTitle" Text="Device" Style="{StaticResource TitleTextBlockStyle}" FontSize="24"/>
+                                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                                    <FontIcon x:Name="BatteryIcon" Glyph="&#xE83F;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="{ThemeResource SystemFillColorSuccessBrush}"/>
+                                    <TextBlock x:Name="BatteryText" Text="--%" FontWeight="SemiBold" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="Отключить" Click="DisconnectBtn_Click" VerticalAlignment="Top"/>
+                        </Grid>
+
+                        <ScrollViewer Grid.Row="1" Padding="36,0,36,0">
+                            <StackPanel Spacing="24">
+
+                                <Image Source="Images/lmax5c.png" Height="160" Width="160" HorizontalAlignment="Center" Margin="0,0,0,12"/>
+
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Шумоподавление" Style="{StaticResource SectionHeaderStyle}"/>
+                                    <Border Style="{StaticResource CardStyle}" Padding="8">
+                                        <StackPanel Spacing="8">
+                                            <Grid ColumnSpacing="8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <Button x:Name="UiBtnAnc" Click="BtnAnc_Click" Style="{StaticResource StandardAncBtnStyle}">
+                                                    <StackPanel Spacing="4">
+                                                        <Viewbox Width="24" Height="24">
+                                                            <Path Fill="{Binding Foreground, ElementName=UiBtnAnc}"
+                                                                  Data="M520,720q51,0 85.5,-35T640,600L560,600q0,17 -11.5,28.5T520,640q-13,0 -23,-7.5T482,612q-6,-17 -14.5,-33.5T445,548l-54,-54q-15,-15 -23,-34.5T360,420q0,-42 29,-71t71,-29q36,0 63.5,22.5T558,400h81q-8,-69 -59,-114.5T460,240q-75,0 -127.5,52.5T280,420q0,37 14,70.5T334,550l55,55q7,7 10.5,15.5T406,638q13,36 44.5,59T520,720ZM540,560q26,0 43,-17.5T600,500q0,-26 -17,-43t-43,-17q-25,0 -42.5,17T480,500q0,25 17.5,42.5T540,560ZM480,880q-83,0 -156,-31.5T197,763T111.5,636T80,480t31.5,-156T197,197t127,-85.5T480,80t156,31.5T763,197t85.5,127T880,480T848.5,636T763,763T636,848.5T480,880ZM480,800q134,0 227,-93t93,-227T707,253T480,160T253,253T160,480t93,227t227,93Z"/>
+                                                        </Viewbox>
+                                                        <TextBlock Text="ANC" FontSize="12"/>
+                                                    </StackPanel>
+                                                </Button>
+
+                                                <Button x:Name="UiBtnOff" Grid.Column="1" Click="BtnOff_Click" Style="{StaticResource StandardAncBtnStyle}">
+                                                    <StackPanel Spacing="4">
+                                                        <Viewbox Width="24" Height="24">
+                                                            <Path Fill="{Binding Foreground, ElementName=UiBtnOff}"
+                                                                  Data="M480,880q-60,0 -115,-16.5T263,817l58,-58q35,20 75,30.5T480,800t84,-10.5T639,759l58,58q-47,30 -102,46.5T480,880ZM143,697q-30,-47 -46.5,-102T80,480T96.5,365T143,263l58,58q-20,35 -30.5,75T160,480t10.5,84T201,639l-58,58ZM817,697l-58,-58q20,-35 30.5,-75T800,480t-10.5,-84T759,321l58,-58q30,47 46.5,102T880,480T863.5,595T817,697ZM321,201l-58,-58q47,-30 102,-46.5T480,80t115,16.5T697,143l-58,58q-35,-20 -75,-30.5T480,160t-84,10.5T321,201ZM520,720q-38,0 -69.5,-23T406,638q-3,-9 -6.5,-17.5T389,605l-55,-55q-26,-26 -40,-59.5T280,420q0,-75 52.5,-127.5T460,240q69,0 120,45.5T639,400L558,400q-7,-35 -34.5,-57.5T460,320q-42,0 -71,29t-29,71q0,20 8,39.5T391,494l54,54q14,14 22.5,30.5T482,612q5,13 15,20.5t23,7.5q17,0 28.5,-11.5T560,600h80q0,50 -34.5,85T520,720ZM540,560q-25,0 -42.5,-17.5T480,500q0,-26 17.5,-43T540,440q26,0 43,17t17,43q0,25 -17,42.5T540,560Z"/>
+                                                        </Viewbox>
+                                                        <TextBlock Text="Выкл" FontSize="12"/>
+                                                    </StackPanel>
+                                                </Button>
+
+                                                <Button x:Name="UiBtnTrans" Grid.Column="2" Click="BtnTrans_Click" Style="{StaticResource StandardAncBtnStyle}">
+                                                    <StackPanel Spacing="4">
+                                                        <Viewbox Width="24" Height="24">
+                                                            <Path Fill="{Binding Foreground, ElementName=UiBtnTrans}"
+                                                                  Data="M440,82q10,-1 20,-1.5t20,-0.5q11,0 20.5,0.5T520,82v80q-10,-2 -19.5,-2T480,160t-20.5,0T440,162v-80ZM272,138q17,-11 34.5,-19T343,104l35,72q-20,6 -37.5,14.5T306,210l-34,-72ZM654,210q-17,-11 -34.5,-19.5T582,176l35,-72q19,7 36.5,15T688,138l-34,72ZM753,311q-11,-17 -24,-32.5T702,249l63,-50q14,14 27,29.5T816,261l-63,50ZM143,263q11,-17 23.5,-32.5T193,201l63,50q-14,14 -26.5,29.5T206,313l-63,-50ZM83,428q2,-20 7,-39.5T101,350l79,18q-7,19 -11.5,38.5T162,446L83,428ZM799,449q-2,-20 -6.5,-40T781,370l78,-18q6,19 11,38.5t7,39.5l-78,19ZM781,590q7,-19 11,-38t6,-39l79,18q-2,20 -7,39.5T859,609l-78,-19ZM162,514q2,20 6.5,39.5T180,592l-79,18q-6,-19 -11,-38.5T83,532l79,-18ZM705,708q14,-14 26,-29.5T754,646l64,50q-11,17 -23.5,32.5T768,758l-63,-50ZM194,760q-14,-14 -26.5,-30T144,697l62,-50q11,17 23.5,33T256,710l-62,50ZM583,783q20,-7 37,-15t34,-19l35,72q-17,11 -34.5,19.5T618,856l-35,-73ZM344,857q-19,-7 -37,-15.5T272,822l35,-72q17,11 34.5,19.5T379,784l-35,73ZM480,880q-10,0 -20,-0.5T440,878v-80q13,2 40,2q11,0 20.5,0t19.5,-2v80q-10,1 -19.5,1.5T480,880ZM520,720q-38,0 -69.5,-23T406,638q-3,-9 -6.5,-17.5T389,605l-55,-55q-26,-26 -40,-59.5T280,420q0,-75 52.5,-127.5T460,240q69,0 120,45.5T639,400L558,400q-7,-35 -34.5,-57.5T460,320q-42,0 -71,29t-29,71q0,20 8,39.5T391,494l54,54q14,14 22.5,30.5T482,612q5,13 15,20.5t23,7.5q17,0 28.5,-11.5T560,600h80q0,50 -34.5,85T520,720ZM540,560q-25,0 -42.5,-17.5T480,500q0,-26 17.5,-43T540,440q26,0 43,17t17,43q0,25 -17,42.5T540,560Z"/>
+                                                        </Viewbox>
+                                                        <TextBlock Text="Прозр." FontSize="12"/>
+                                                    </StackPanel>
+                                                </Button>
+                                            </Grid>
+
+                                            <Grid x:Name="AncLevelPanel" Visibility="Collapsed" 
+                                                  Background="{ThemeResource ControlFillColorDefaultBrush}" 
+                                                  Padding="4" CornerRadius="4">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <Button x:Name="BtnAncAdapt" Grid.Column="0" Content="Адапт." Click="BtnAncAdapt_Click" Style="{StaticResource LevelAncBtnStyle}"/>
+                                                <Button x:Name="BtnAncLight" Grid.Column="1" Content="Легкое" Click="BtnAncLight_Click" Style="{StaticResource LevelAncBtnStyle}"/>
+                                                <Button x:Name="BtnAncMedium" Grid.Column="2" Content="Среднее" Click="BtnAncMedium_Click" Style="{StaticResource LevelAncBtnStyle}"/>
+                                                <Button x:Name="BtnAncDeep" Grid.Column="3" Content="Глубокое" Click="BtnAncDeep_Click" Style="{StaticResource LevelAncBtnStyle}"/>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Функции" Style="{StaticResource SectionHeaderStyle}"/>
+                                    <Border Style="{StaticResource CardStyle}" Padding="0">
+                                        <StackPanel Spacing="0">
+                                            <Grid MinHeight="72" Padding="16,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                                    <TextBlock Text="Игровой режим" FontSize="15" FontWeight="Normal"/>
+                                                    <TextBlock Text="Снижение задержки" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" Margin="0,2,0,0"/>
+                                                </StackPanel>
+                                                <ToggleSwitch x:Name="GameModeToggle" Grid.Column="1" VerticalAlignment="Center" OnContent="" OffContent="" MinWidth="0" Margin="0" Toggled="GameModeToggle_Toggled"/>
+                                            </Grid>
+                                            <MenuFlyoutSeparator Opacity="0.1" Margin="16,0"/>
+                                            <Grid MinHeight="60" Padding="16,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="Пространственное аудио" VerticalAlignment="Center" FontSize="15"/>
+                                                <ToggleSwitch x:Name="SpatialAudioToggle" Grid.Column="1" VerticalAlignment="Center" OnContent="" OffContent="" MinWidth="0" Margin="0" Toggled="SpatialAudioToggle_Toggled"/>
+                                            </Grid>
+                                            <MenuFlyoutSeparator Opacity="0.1" Margin="16,0"/>
+                                            <Grid MinHeight="60" Padding="16,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="LDAC (High Quality)" VerticalAlignment="Center" FontSize="15"/>
+                                                <ToggleSwitch x:Name="LdacToggle" Grid.Column="1" VerticalAlignment="Center" OnContent="" OffContent="" MinWidth="0" Margin="0" Toggled="LdacToggle_Toggled"/>
+                                            </Grid>
+                                            <MenuFlyoutSeparator Opacity="0.1" Margin="16,0"/>
+                                            <Grid MinHeight="60" Padding="16,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="Dual Device Connection" VerticalAlignment="Center" FontSize="15"/>
+                                                <ToggleSwitch x:Name="DualConnectionToggle" Grid.Column="1" VerticalAlignment="Center" OnContent="" OffContent="" MinWidth="0" Margin="0" Toggled="DualConnectionToggle_Toggled"/>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Настройка кнопки" Style="{StaticResource SectionHeaderStyle}"/>
+                                    <Border Style="{StaticResource CardStyle}" Padding="16">
+                                        <StackPanel Spacing="16">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="160"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="Одиночное нажатие" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="Действие при одном нажатии" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                                                </StackPanel>
+                                                <ComboBox x:Name="ComboTap" Grid.Column="1" HorizontalAlignment="Stretch" SelectionChanged="ButtonConfig_SelectionChanged" Tag="0"/>
+                                            </Grid>
+                                            <MenuFlyoutSeparator Opacity="0.1"/>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="160"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="Двойное нажатие" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="Действие при двух нажатиях" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                                                </StackPanel>
+                                                <ComboBox x:Name="ComboDouble" Grid.Column="1" HorizontalAlignment="Stretch" SelectionChanged="ButtonConfig_SelectionChanged" Tag="1"/>
+                                            </Grid>
+                                            <MenuFlyoutSeparator Opacity="0.1"/>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="160"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="Удержание (Long Press)" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="Действие при удержании" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                                                </StackPanel>
+                                                <ComboBox x:Name="ComboLong" Grid.Column="1" HorizontalAlignment="Stretch" SelectionChanged="ButtonConfig_SelectionChanged" Tag="3"/>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Эквалайзер" Style="{StaticResource SectionHeaderStyle}"/>
+                                    <Border Style="{StaticResource CardStyle}" Padding="16">
+                                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="8">
+                                            <Button x:Name="BtnEqClassic" Content="Classic" Click="Eq_Classic_Click" Style="{StaticResource StandardEqBtnStyle}"/>
+                                            <Button x:Name="BtnEqJazz" Grid.Column="1" Content="Jazz" Click="Eq_Jazz_Click" Style="{StaticResource StandardEqBtnStyle}"/>
+                                            <Button x:Name="BtnEqElectro" Grid.Row="1" Content="Electro" Click="Eq_Electro_Click" Style="{StaticResource StandardEqBtnStyle}"/>
+                                            <Button x:Name="BtnEqPop" Grid.Row="1" Grid.Column="1" Content="Pop" Click="Eq_Pop_Click" Style="{StaticResource StandardEqBtnStyle}"/>
+                                            <Button x:Name="BtnEqRock" Grid.Row="2" Content="Rock" Click="Eq_Rock_Click" Style="{StaticResource StandardEqBtnStyle}"/>
+                                            <Button x:Name="BtnEqClassic2" Grid.Row="2" Grid.Column="1" Content="Classical" Click="Eq_Classic2_Click" Style="{StaticResource StandardEqBtnStyle}"/>
+                                            <Button x:Name="BtnEqBass" Grid.Row="3" Content="Bass+" Click="Eq_Bass_Click" Style="{StaticResource StandardEqBtnStyle}"/>
+                                            <Button x:Name="BtnEqTreble" Grid.Row="3" Grid.Column="1" Content="Treble+" Click="Eq_Treble_Click" Style="{StaticResource StandardEqBtnStyle}"/>
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Голосовые подсказки и Громкость" Style="{StaticResource SectionHeaderStyle}"/>
+                                    <Border Style="{StaticResource CardStyle}" Padding="16">
+                                        <StackPanel Spacing="16">
+                                            <StackPanel Spacing="8">
+                                                <TextBlock Text="Режим оповещения" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                                                <Grid ColumnSpacing="8">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Button x:Name="BtnLangEng" Content="English" Click="BtnLangEnglish_Click" Style="{StaticResource StandardEqBtnStyle}"/>
+                                                    <Button x:Name="BtnLangChi" Grid.Column="1" Content="Chinese" Click="BtnLangChinese_Click" Style="{StaticResource StandardEqBtnStyle}"/>
+                                                    <Button x:Name="BtnLangRing" Grid.Column="2" Content="Ring" Click="BtnLangRing_Click" Style="{StaticResource StandardEqBtnStyle}" ToolTipService.ToolTip="Тональный сигнал"/>
+                                                </Grid>
+                                            </StackPanel>
+                                            <MenuFlyoutSeparator Opacity="0.1"/>
+                                            <StackPanel Spacing="8">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="Громкость оповещений" VerticalAlignment="Center" FontSize="12" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                                                    <TextBlock x:Name="TxtPromptVol" Grid.Column="1" Text="Level 8" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                                </Grid>
+                                                <Slider x:Name="SliderPromptVol" Minimum="1" Maximum="15" StepFrequency="1" 
+                                                        TickFrequency="1" TickPlacement="Outside" 
+                                                        ValueChanged="SliderPromptVol_ValueChanged"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+
+                    <Grid x:Name="AppSettingsGrid" Visibility="Collapsed" Padding="24">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel Spacing="16" HorizontalAlignment="Stretch">
+                            <TextBlock Text="Настройки и Отладка" Style="{StaticResource TitleTextBlockStyle}"/>
+                            <Border Style="{StaticResource CardStyle}" Padding="16">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="О приложении" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Версия 1.7.0 (Restored)" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}" Padding="16">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="Отправка произвольной команды (HEX)" FontWeight="SemiBold"/>
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="CustomCmdInput" PlaceholderText="AA BB CC..." VerticalAlignment="Center"/>
+                                        <Button x:Name="BtnSendCustom" Grid.Column="1" Content="Отправить" Click="BtnSendCustom_Click" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                        <TextBox x:Name="DebugLog" Grid.Row="1" Margin="0,16,0,0" 
+                                 AcceptsReturn="True" IsReadOnly="True" 
+                                 FontFamily="Consolas" FontSize="12" 
+                                 Background="{ThemeResource ControlFillColorInputActiveBrush}"/>
+                    </Grid>
+                </Grid>
+            </NavigationView.Content>
+        </NavigationView>
+    </Grid>
+</Window>
